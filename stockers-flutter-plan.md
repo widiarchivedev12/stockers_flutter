@@ -243,6 +243,6 @@ Skenario wajib (golden): 3 barang, 2 periode, entri mundur tanggal, tutup buku, 
 
 - **Data hilang bila HP rusak/hilang** (tanpa cloud). Mitigasi: pengingat backup; opsi backup ke Google Drive via share sheet.
 - **Migrasi data dari versi web (MySQL):** diputuskan ditunda; bila nanti perlu, buat importer CSV sebagai fase tambahan.
-- **Satuan:** diputuskan kg, g, dan pcs; qty disimpan x1000 dari satuan barang. Barang kg bisa diketik dalam gram.
+- **Satuan:** diputuskan kg, g, dan pcs; qty disimpan x1000 dari satuan barang. Jumlah diketik dalam satuan barang, tanpa konversi.
 - **Adjustment:** diputuskan tidak dipakai; selisih stock opname dicatat sebagai Masuk / Keluar dengan catatan. Saldo tidak pernah < 0.
 - **Lebih dari satu perangkat** (mis. HP dan tablet)? Di luar scope; butuh strategi sinkron bila nanti diperlukan.

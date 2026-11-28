@@ -53,11 +53,6 @@ void main() {
 
     // Barang baru sekaligus Opening Stock.
     await tab('Input');
-    // Satuan g tidak butuh tombol konversi.
-    expect(find.byType(SegmentedButton<bool>), findsOneWidget);
-    await choose('Satuan', 'g');
-    expect(find.byType(SegmentedButton<bool>), findsNothing);
-    await choose('Satuan', 'kg');
     await tap(save);
     expect(find.text('Nama wajib diisi'), findsOneWidget);
     expect(find.text('Kode otomatis: GB-001'), findsOneWidget);
@@ -83,20 +78,9 @@ void main() {
     await tap(save);
     expect(find.textContaining('Saldo saat ini: 10 kg'), findsOneWidget);
 
-    // Ketik dalam gram, tersimpan dalam kg.
-    await tap(find.text('g'));
-    await tester.enterText(qty, '12,5');
-    await tap(save);
-    expect(find.textContaining('bilangan bulat'), findsOneWidget);
-    await tester.enterText(qty, '250');
-    await tester.pumpAndSettle();
-    expect(find.text('= 0,25 kg'), findsOneWidget);
-    await tap(save);
-    expect(find.textContaining('Saldo saat ini: 9,75 kg'), findsOneWidget);
-
     await tab('Mutasi');
     expect(find.text('+12,5 kg'), findsOneWidget);
-    expect(find.text('−0,25 kg'), findsOneWidget);
+    expect(find.text('−2,5 kg'), findsOneWidget);
     expect(find.text('−2,5 kg'), findsOneWidget);
 
     await tap(find.widgetWithText(ActionChip, 'Semua jenis'));
@@ -106,11 +90,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tidak ada mutasi.'), findsOneWidget);
     await tap(find.byTooltip('Hapus pencarian'));
-
-    // Hapus entri gram.
-    await tap(find.text('−0,25 kg'));
-    await tap(find.text('Hapus mutasi'));
-    await tap(find.widgetWithText(FilledButton, 'Hapus'));
 
     // Ubah.
     await tap(find.text('−2,5 kg'));

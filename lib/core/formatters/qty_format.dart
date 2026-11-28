@@ -17,11 +17,3 @@ int? parseQty(String text) {
   if (whole == null || whole > 999999999) return null;
   return whole * 1000 + int.parse((match.group(2) ?? '').padRight(3, '0'));
 }
-
-/// Isian dalam gram menjadi qty x1000 kg (1 g = 1); `null` bila formatnya
-/// tidak dikenali atau gramnya pecahan.
-int? parseGrams(String text) {
-  final grams = parseQty(text);
-  if (grams == null || grams % 1000 != 0) return null;
-  return grams ~/ 1000;
-}
