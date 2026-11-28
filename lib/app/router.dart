@@ -17,6 +17,7 @@ abstract final class Routes {
   static const report = '/laporan';
   static const period = '/periode';
   static const settings = '/pengaturan';
+  static String editEntry(int id) => '/mutasi/edit/$id';
   static String stockCard(String code) => '/stock/$code';
 }
 
@@ -33,6 +34,11 @@ GoRouter createRouter() {
           _branch(Routes.report, const ReportScreen()),
           _branch(Routes.period, const PeriodScreen()),
         ],
+      ),
+      GoRoute(
+        path: '/mutasi/edit/:id',
+        builder: (context, state) =>
+            EntryEditScreen(entryId: int.parse(state.pathParameters['id']!)),
       ),
       GoRoute(
         path: '/stock/:kode',

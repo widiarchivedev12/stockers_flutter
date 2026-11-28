@@ -13,8 +13,8 @@ void main() {
     expect(find.byType(NavigationDestination), findsNWidgets(5));
 
     const tabs = {
-      'Mutasi': 'Daftar mutasi belum tersedia.',
-      'Input': 'Form mutasi belum tersedia.',
+      'Mutasi': 'Tidak ada mutasi.',
+      'Input': 'Buka periode dulu sebelum mencatat mutasi.',
       'Laporan': 'Laporan periode belum tersedia.',
       'Periode': 'Buka Periode Pertama',
       'Beranda': 'Saldo periode aktif belum tersedia.',

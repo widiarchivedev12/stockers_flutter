@@ -4,10 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/formatters/date_format.dart';
-import '../../../core/formatters/qty_format.dart';
 import '../domain/period.dart';
 import '../domain/period_rules.dart';
-import 'opening_stock_sheet.dart';
 import 'period_dialogs.dart';
 import 'period_providers.dart';
 
@@ -124,8 +122,13 @@ class _PeriodPanel extends ConsumerWidget {
             ),
           ),
         ),
-        if (active != null && periods.length == 1)
-          _OpeningStockSection(periodId: active.id),
+        if (active != null && periods.length == 1) ...[
+          const SizedBox(height: 16),
+          const Text(
+            'Punya stok awal? Catat di tab Input dengan jenis Opening Stock, '
+            'sebelum tutup buku.',
+          ),
+        ],
         if (closed.isNotEmpty) ...[
           const SizedBox(height: 24),
           Text('Riwayat', style: theme.textTheme.titleMedium),
@@ -137,63 +140,6 @@ class _PeriodPanel extends ConsumerWidget {
               subtitle: Text('Ditutup ${formatDate(period.closedDate!)}'),
             ),
         ],
-      ],
-    );
-  }
-}
-
-class _OpeningStockSection extends ConsumerWidget {
-  const _OpeningStockSection({required this.periodId});
-
-  final int periodId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final openings =
-        ref.watch(openingStockProvider(periodId)).value ?? const [];
-
-    Future<void> add() async {
-      final items = await ref.read(databaseProvider).itemsDao.getAll();
-      if (!context.mounted) return;
-      final filled = {for (final o in openings) o.item.id};
-      await showOpeningStockSheet(
-        context,
-        periodId: periodId,
-        availableItems: [
-          for (final item in items)
-            if (!filled.contains(item.id)) item,
-        ],
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: 24),
-        Text('Opening Stock', style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 4),
-        const Text('Saldo awal tiap barang pada periode pertama.'),
-        for (final opening in openings)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(opening.item.name),
-            subtitle: Text(opening.item.code),
-            trailing: Text(
-              '${formatQty(opening.entry.qtyIn)} ${opening.item.unit.name}',
-            ),
-            onTap: () => showOpeningStockSheet(
-              context,
-              periodId: periodId,
-              availableItems: const [],
-              current: opening,
-            ),
-          ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: add,
-          icon: const Icon(Icons.add),
-          label: const Text('Tambah Opening Stock'),
-        ),
       ],
     );
   }

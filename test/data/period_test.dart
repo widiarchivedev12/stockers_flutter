@@ -3,7 +3,6 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stockers_flutter/core/database/app_database.dart';
 import 'package:stockers_flutter/features/entries/domain/entry_type.dart';
-import 'package:stockers_flutter/features/entries/domain/stock_balance.dart';
 import 'package:stockers_flutter/features/items/domain/item.dart';
 import 'package:stockers_flutter/features/period/domain/period.dart';
 import 'package:stockers_flutter/features/period/domain/period_rules.dart';
@@ -45,9 +44,13 @@ void main() {
         );
   }
 
-  Future<void> setOpening(Period period, Item item, int qty) => db
-      .openingStockDao
-      .setOpening(periodId: period.id, itemId: item.id, qty: qty);
+  Future<void> setOpening(Period period, Item item, int qty) =>
+      db.entriesDao.createEntry(
+        itemId: item.id,
+        type: EntryType.opening,
+        qty: qty,
+        date: period.startDate,
+      );
 
   Future<Map<String, int>> balances(Period period) async => {
     for (final s in await db.periodsDao.summaries(period.id))
@@ -150,51 +153,5 @@ void main() {
     final april = await db.periodsDao.openPeriod('2026-04');
 
     expect(await balances(april), {'GB-001': 3000});
-  });
-
-  test('opening stock bisa diubah dan dihapus, tercatat di audit', () async {
-    final a = await addItem('Gayo');
-    final january = await db.periodsDao.openPeriod('2026-01');
-
-    await setOpening(january, a, 1000);
-    await setOpening(january, a, 2500);
-    final opening = (await db.openingStockDao.watch(january.id).first).single;
-    expect(opening.entry.qtyIn, 2500);
-    await db.openingStockDao.removeOpening(opening.entry);
-
-    expect(await db.openingStockDao.watch(january.id).first, isEmpty);
-    final audit = await db.select(db.entryAudit).get();
-    expect(
-      [for (final row in audit) row.action.name],
-      ['create', 'update', 'delete'],
-    );
-    expect(audit.last.afterJson, isNull);
-  });
-
-  test('opening yang sudah terpakai tidak bisa dikurangi', () async {
-    final a = await addItem('Gayo');
-    final january = await db.periodsDao.openPeriod('2026-01');
-    await setOpening(january, a, 5000);
-    await addEntry(a, january, 3, qtyOut: 4000);
-    final opening = (await db.openingStockDao.watch(january.id).first).single;
-
-    final negative = throwsA(isA<NegativeBalanceException>());
-    await expectLater(setOpening(january, a, 3999), negative);
-    await expectLater(
-      db.openingStockDao.removeOpening(opening.entry),
-      negative,
-    );
-
-    expect(await balances(january), {'GB-001': 1000});
-  });
-
-  test('opening manual ditolak di periode closed dan periode kedua', () async {
-    final a = await addItem('Gayo');
-    final january = await db.periodsDao.openPeriod('2026-01');
-    await db.periodsDao.closePeriod(january.id, today: today);
-
-    await expectLater(setOpening(january, a, 1000), rejected);
-    final february = await db.periodsDao.openPeriod('2026-02');
-    await expectLater(setOpening(february, a, 1000), rejected);
   });
 }

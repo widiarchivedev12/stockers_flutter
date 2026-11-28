@@ -120,7 +120,7 @@ saldo(item, period, sampai entri X) = SUM(qty_in - qty_out)
 1. Tolak jika ada periode `open`.
 2. Tolak jika `label` sudah ada atau lebih awal dari periode terakhir. Boleh melompati bulan.
 3. Dalam satu transaksi: buat periode, lalu untuk tiap snapshot periode Closed terakhir dengan saldo > 0, buat entri `opening` bertanggal `start_date`.
-4. Periode pertama kali (belum ada riwayat): opsi input Opening Stock manual setelah periode dibuat; barang baru bisa dibuat langsung dari situ.
+4. Periode pertama kali (belum ada riwayat): Opening Stock manual diinput di tab Input (jenis Opening Stock), satu per barang. Opening hasil carry-over tidak bisa diedit atau dihapus.
 
 **Tutup buku** (`ClosePeriod`)
 1. Tolak jika periode bukan `open`.
@@ -169,7 +169,7 @@ Bottom navigation (5 tab), sesuai pola mobile versi web:
 |---|---|---|
 | Beranda | Dashboard | Chip periode aktif, kartu saldo per barang, shortcut "Tambah mutasi" |
 | Mutasi | Daftar mutasi | Filter (periode, kode, jenis), sort, pencarian; tap → edit; export |
-| Input | Form mutasi | Pilih barang atau buat baru (kategori → Generate), jenis, qty, tanggal; auto-fill dari barang |
+| Input | Form mutasi | Pilih barang atau buat baru (kategori → Generate), jenis (termasuk Opening Stock di periode pertama), qty, tanggal; auto-fill dari barang |
 | Laporan | Laporan periode | Pilih periode, total masuk/keluar/saldo akhir, export Excel |
 | Periode | Panel periode | Status, Tutup Buku (dialog pratinjau saldo), Buka Periode Baru, riwayat |
 
@@ -204,9 +204,9 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 - [x] Panel Periode + dialog pratinjau
 
 ### Fase 3 — Input & Daftar
-- [ ] Form mutasi (auto-fill, generate kode, validasi, pesan error jelas)
-- [ ] Daftar mutasi: filter, sort (enum), pencarian, paginasi/lazy list
-- [ ] Edit / hapus entri periode Open + audit
+- [x] Form mutasi (auto-fill, generate kode, validasi, pesan error jelas)
+- [x] Daftar mutasi: filter, sort (enum), pencarian, paginasi/lazy list
+- [x] Edit / hapus entri periode Open + audit
 
 ### Fase 4 — Pantau & Laporan
 - [ ] Dashboard kartu saldo (stream reaktif)
