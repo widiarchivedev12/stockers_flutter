@@ -118,9 +118,9 @@ saldo(item, period, sampai entri X) = SUM(qty_in - qty_out)
 
 **Buka periode** (`OpenPeriod`)
 1. Tolak jika ada periode `open`.
-2. Tolak jika `label` sudah ada atau lebih awal dari periode terakhir.
+2. Tolak jika `label` sudah ada atau lebih awal dari periode terakhir. Boleh melompati bulan.
 3. Dalam satu transaksi: buat periode, lalu untuk tiap snapshot periode Closed terakhir dengan saldo > 0, buat entri `opening` bertanggal `start_date`.
-4. Periode pertama kali (belum ada riwayat): opsi input Opening Stock manual setelah periode dibuat.
+4. Periode pertama kali (belum ada riwayat): opsi input Opening Stock manual setelah periode dibuat; barang baru bisa dibuat langsung dari situ.
 
 **Tutup buku** (`ClosePeriod`)
 1. Tolak jika periode bukan `open`.
@@ -199,9 +199,9 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 - [x] Tes domain dan DAO (DB in-memory) — **ini gerbang sebelum UI**
 
 ### Fase 2 — Periode
-- [ ] Buka periode pertama (+ Opening Stock manual)
-- [ ] Tutup buku + snapshot, buka periode berikut (carry-over)
-- [ ] Panel Periode + dialog pratinjau
+- [x] Buka periode pertama (+ Opening Stock manual)
+- [x] Tutup buku + snapshot, buka periode berikut (carry-over)
+- [x] Panel Periode + dialog pratinjau
 
 ### Fase 3 — Input & Daftar
 - [ ] Form mutasi (auto-fill, generate kode, validasi, pesan error jelas)

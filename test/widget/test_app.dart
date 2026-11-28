@@ -1,0 +1,27 @@
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stockers_flutter/app/app.dart';
+import 'package:stockers_flutter/core/database/app_database.dart';
+import 'package:stockers_flutter/core/database/database_provider.dart';
+
+/// Menjalankan aplikasi utuh dengan database in-memory.
+Future<void> pumpApp(WidgetTester tester) async {
+  final db = AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      // Tanpa ini stream Drift meninggalkan timer setelah tes selesai.
+      closeStreamsSynchronously: true,
+    ),
+  );
+  addTearDown(db.close);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [databaseProvider.overrideWithValue(db)],
+      child: const StockersApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}

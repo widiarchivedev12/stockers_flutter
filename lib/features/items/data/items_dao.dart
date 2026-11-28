@@ -42,6 +42,10 @@ class ItemsDao extends DatabaseAccessor<AppDatabase> with _$ItemsDaoMixin {
   Future<Item?> findByCode(String code) =>
       (select(items)..where((t) => t.code.equals(code))).getSingleOrNull();
 
+  /// Urut kode.
+  Future<List<Item>> getAll() =>
+      (select(items)..orderBy([(t) => OrderingTerm(expression: t.code)])).get();
+
   Stream<List<Item>> watchAll() => (select(
     items,
   )..orderBy([(t) => OrderingTerm(expression: t.code)])).watch();

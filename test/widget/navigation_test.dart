@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:stockers_flutter/app/app.dart';
+
+import 'test_app.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('id_ID'));
 
   testWidgets('bottom nav berpindah antar 5 tab', (tester) async {
-    await tester.pumpWidget(const StockersApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.byType(NavigationDestination), findsNWidgets(5));
 
@@ -16,7 +16,7 @@ void main() {
       'Mutasi': 'Daftar mutasi belum tersedia.',
       'Input': 'Form mutasi belum tersedia.',
       'Laporan': 'Laporan periode belum tersedia.',
-      'Periode': 'Panel periode belum tersedia.',
+      'Periode': 'Buka Periode Pertama',
       'Beranda': 'Saldo periode aktif belum tersedia.',
     };
     for (final MapEntry(key: label, value: message) in tabs.entries) {
@@ -29,8 +29,7 @@ void main() {
   testWidgets('Pengaturan dibuka dari Beranda dan bisa kembali', (
     tester,
   ) async {
-    await tester.pumpWidget(const StockersApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await tester.tap(find.byTooltip('Pengaturan'));
     await tester.pumpAndSettle();
