@@ -5,6 +5,7 @@ import '../features/backup/presentation/settings_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/entries/presentation/entry_form_screen.dart';
 import '../features/entries/presentation/entry_list_screen.dart';
+import '../features/guide/presentation/guide_screen.dart';
 import '../features/period/presentation/period_screen.dart';
 import '../features/report/presentation/report_screen.dart';
 import '../features/stock_card/presentation/stock_card_screen.dart';
@@ -17,6 +18,7 @@ abstract final class Routes {
   static const report = '/laporan';
   static const period = '/periode';
   static const settings = '/pengaturan';
+  static const guide = '/panduan';
   static String editEntry(int id) => '/mutasi/edit/$id';
   static String stockCard(String code, {int? periodId}) =>
       '/stock/$code${periodId == null ? '' : '?periode=$periodId'}';
@@ -47,6 +49,10 @@ GoRouter createRouter() {
           code: state.pathParameters['kode']!,
           periodId: int.tryParse(state.uri.queryParameters['periode'] ?? ''),
         ),
+      ),
+      GoRoute(
+        path: Routes.guide,
+        builder: (context, state) => const GuideScreen(),
       ),
       GoRoute(
         path: Routes.settings,

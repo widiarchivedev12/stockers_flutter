@@ -53,7 +53,7 @@ Future<bool> showClosePeriodDialog(
       title: Text('Tutup buku ${formatPeriodLabel(label)}?'),
       scrollable: true,
       content: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text(
@@ -65,11 +65,12 @@ Future<bool> showClosePeriodDialog(
           for (final s in summaries)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // Saldo turun ke baris berikut bila tidak muat.
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
                 children: [
-                  Expanded(child: Text('${s.item.code} · ${s.item.name}')),
-                  const SizedBox(width: 12),
+                  Text('${s.item.code} · ${s.item.name}'),
                   Text('${formatQty(s.closing)} ${s.item.unit.name}'),
                 ],
               ),

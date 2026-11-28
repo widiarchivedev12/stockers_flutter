@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/formatters/date_format.dart';
+import '../../backup/presentation/backup_providers.dart';
 import '../domain/period.dart';
 import '../domain/period_rules.dart';
 import 'period_dialogs.dart';
@@ -58,10 +59,23 @@ class _PeriodPanel extends ConsumerWidget {
       summaries: summaries,
     );
     if (!confirmed || !context.mounted) return;
-    await _guard(
-      context,
-      () => db.periodsDao.closePeriod(period.id, today: DateTime.now()),
-    );
+    await _guard(context, () async {
+      await db.periodsDao.closePeriod(period.id, today: DateTime.now());
+      // Tombol di SnackBar memakai ref milik layar ini.
+      rootMessengerKey.currentState?.showSnackBar(
+        SnackBar(
+          content: const Text('Buku ditutup. Buat backup sekarang?'),
+          duration: const Duration(seconds: 10),
+          persist: false,
+          action: SnackBarAction(
+            label: 'Backup',
+            onPressed: () {
+              if (context.mounted) backupNow(ref);
+            },
+          ),
+        ),
+      );
+    });
   }
 
   Future<void> _guard(

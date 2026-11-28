@@ -32,6 +32,7 @@ void main() {
       onShare: (fileName, bytes) async {
         expect(bytes, isNotEmpty);
         shared.add(fileName);
+        return true;
       },
     );
     await tap(find.text('Ke Periode'));

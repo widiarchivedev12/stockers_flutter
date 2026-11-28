@@ -33,7 +33,13 @@ void main() {
 
     await tester.tap(find.byTooltip('Pengaturan'));
     await tester.pumpAndSettle();
-    expect(find.text('Backup dan restore belum tersedia.'), findsOneWidget);
+    expect(find.text('Belum pernah backup'), findsOneWidget);
+
+    await tester.tap(find.text('Panduan'));
+    await tester.pumpAndSettle();
+    expect(find.text('1. Buka periode'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
 
     // pageBack() mencari tooltip bahasa Inggris, tidak cocok untuk id_ID.
     await tester.tap(find.byType(BackButton));

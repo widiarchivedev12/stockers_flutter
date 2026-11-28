@@ -109,22 +109,29 @@ class _Ledger extends ConsumerWidget {
             final incoming = entry.type.isIncoming;
             return ListTile(
               title: Text(formatDate(entry.date)),
-              subtitle: Text([entry.type.label, ?entry.note].join('\n')),
-              trailing: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    '${incoming ? '+' : '−'}'
-                    '${formatQty(entry.qtyIn + entry.qtyOut)}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: incoming
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.error,
-                    ),
-                  ),
-                  Text(
-                    'Saldo ${formatQty(rows[index].balance)} ${item.unit.name}',
+                  Text([entry.type.label, ?entry.note].join('\n')),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    children: [
+                      Text(
+                        '${incoming ? '+' : '−'}'
+                        '${formatQty(entry.qtyIn + entry.qtyOut)}',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: incoming
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.error,
+                        ),
+                      ),
+                      Text(
+                        'Saldo ${formatQty(rows[index].balance)} '
+                        '${item.unit.name}',
+                      ),
+                    ],
                   ),
                 ],
               ),

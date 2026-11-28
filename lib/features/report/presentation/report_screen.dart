@@ -145,8 +145,10 @@ class _FiguresCard extends StatelessWidget {
                 style: theme.textTheme.titleSmall,
               ),
               for (final MapEntry(key: label, :value) in figures.entries)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                // Angka turun ke baris berikut bila tidak muat.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 12,
                   children: [Text(label), Text(formatQty(value))],
                 ),
             ],

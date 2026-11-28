@@ -209,26 +209,39 @@ class _EntryTile extends StatelessWidget {
 
     return ListTile(
       title: Text('${item.code} · ${item.name}'),
-      subtitle: Text(
-        [
-          '${formatDate(entry.date)} · ${entry.type.label}',
-          ?entry.note,
-        ].join('\n'),
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
+      // Jumlah di baris sendiri agar muat saat teks diperbesar.
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${incoming ? '+' : '−'}'
-            '${formatQty(entry.qtyIn + entry.qtyOut)} ${item.unit.name}',
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: incoming
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.error,
-            ),
+            [
+              '${formatDate(entry.date)} · ${entry.type.label}',
+              ?entry.note,
+            ].join('\n'),
           ),
-          if (!editable) const Icon(Icons.lock_outline, size: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            spacing: 8,
+            children: [
+              if (!editable)
+                const Icon(
+                  Icons.lock_outline,
+                  size: 16,
+                  semanticLabel: 'Terkunci',
+                ),
+              Flexible(
+                child: Text(
+                  '${incoming ? '+' : '−'}'
+                  '${formatQty(entry.qtyIn + entry.qtyOut)} ${item.unit.name}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: incoming
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.error,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
       onTap: () {
@@ -236,7 +249,9 @@ class _EntryTile extends StatelessWidget {
           context.push(Routes.editEntry(entry.id));
           return;
         }
-        ScaffoldMessenger.of(context).showSnackBar(
+        // Pesan ini tidak perlu antre di belakang SnackBar lain.
+        final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+        messenger.showSnackBar(
           SnackBar(
             content: Text(
               period.status == PeriodStatus.closed

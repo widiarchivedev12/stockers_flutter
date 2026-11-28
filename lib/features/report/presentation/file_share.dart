@@ -6,7 +6,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-typedef FileSharer = Future<void> Function(String fileName, List<int> bytes);
+/// `false` bila pengguna menutup share sheet tanpa memilih tujuan.
+typedef FileSharer = Future<bool> Function(String fileName, List<int> bytes);
 
 /// Tulis ke direktori sementara lalu buka share sheet. Ditimpa di tes.
 final fileSharerProvider = Provider<FileSharer>(
@@ -14,7 +15,10 @@ final fileSharerProvider = Provider<FileSharer>(
     final directory = await getTemporaryDirectory();
     final file = File(p.join(directory.path, fileName));
     await file.writeAsBytes(bytes, flush: true);
-    await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+    final result = await SharePlus.instance.share(
+      ShareParams(files: [XFile(file.path)]),
+    );
+    return result.status != ShareResultStatus.dismissed;
   },
 );
 

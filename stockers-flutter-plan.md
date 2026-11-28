@@ -180,7 +180,7 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 ## 8. Export, Backup, Restore
 
 - **Excel:** buat workbook di memori, simpan ke direktori temp, `Share.shareXFiles`. Dua jenis: Mutasi (ikut filter aktif) dan Laporan Periode. Nama file `mutasi-stok-YYYY-MM.xlsx`, `laporan-YYYY-MM.xlsx`.
-- **Backup:** salin file SQLite (setelah `PRAGMA wal_checkpoint`) ke temp, bagikan sebagai `stockers-backup-YYYYMMDD-HHmm.db`.
+- **Backup:** buat salinan konsisten dengan `VACUUM INTO` ke temp, bagikan sebagai `stockers-backup-YYYYMMDD-HHmm.db`.
 - **Restore:** pilih file `.db`, validasi (`PRAGMA integrity_check` dan cek versi skema), konfirmasi menimpa, tutup koneksi, ganti file, buka ulang.
 - Karena data hanya ada di HP, tampilkan pengingat backup mingguan dan setiap kali tutup buku.
 
@@ -214,10 +214,10 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 - [x] Laporan periode + export Excel (mutasi & laporan)
 
 ### Fase 5 — Keamanan Data & Polish
-- [ ] Backup / restore + pengingat
-- [ ] (Opsional) PIN / biometrik kunci app (`local_auth`)
-- [ ] Empty state, loading, error handling, aksesibilitas, mode gelap
-- [ ] Panduan singkat di app (setara halaman `/panduan` versi web)
+- [x] Backup / restore + pengingat
+- [ ] (Opsional) PIN / biometrik kunci app (`local_auth`) — dilewati dulu
+- [x] Empty state, loading, error handling, aksesibilitas, mode gelap
+- [x] Panduan singkat di app (setara halaman `/panduan` versi web)
 
 ### Fase 6 — Rilis
 - [ ] Tes manual di perangkat fisik (HP kecil + layar besar)

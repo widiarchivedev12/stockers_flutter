@@ -7,6 +7,8 @@ import '../../../core/database/app_database.dart';
 import '../../../core/formatters/date_format.dart';
 import '../../../core/formatters/qty_format.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../backup/domain/backup_rules.dart';
+import '../../backup/presentation/backup_providers.dart';
 import '../../period/domain/period.dart';
 import '../../period/presentation/period_providers.dart';
 
@@ -61,6 +63,7 @@ class _Balances extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final lastBackup = ref.watch(lastBackupProvider);
     return ref
         .watch(summariesProvider(period.id))
         .when(
@@ -75,6 +78,25 @@ class _Balances extends ConsumerWidget {
                   label: Text(formatPeriodLabel(period.label)),
                 ),
               ),
+              // Tunggu catatan backup terbaca agar kartu tidak berkedip.
+              if (summaries.isNotEmpty &&
+                  lastBackup.hasValue &&
+                  isBackupDue(lastBackup.value, DateTime.now()))
+                Card(
+                  margin: const EdgeInsets.only(top: 8),
+                  color: theme.colorScheme.tertiaryContainer,
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    leading: const Icon(Icons.backup_outlined),
+                    title: const Text('Saatnya backup'),
+                    subtitle: const Text(
+                      'Data hanya ada di HP ini. Tap untuk membuat backup.',
+                    ),
+                    textColor: theme.colorScheme.onTertiaryContainer,
+                    iconColor: theme.colorScheme.onTertiaryContainer,
+                    onTap: () => backupNow(ref),
+                  ),
+                ),
               if (summaries.isEmpty)
                 const Padding(
                   padding: EdgeInsets.only(top: 32),
@@ -87,12 +109,20 @@ class _Balances extends ConsumerWidget {
                 Card(
                   margin: const EdgeInsets.only(top: 8),
                   clipBehavior: Clip.antiAlias,
+                  // Saldo di baris sendiri: angka panjang atau teks besar tidak
+                  // muat sebagai trailing ListTile.
                   child: ListTile(
                     title: Text(s.item.name),
-                    subtitle: Text('${s.item.code} · ${s.item.category.label}'),
-                    trailing: Text(
-                      '${formatQty(s.closing)} ${s.item.unit.name}',
-                      style: theme.textTheme.titleMedium,
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('${s.item.code} · ${s.item.category.label}'),
+                        Text(
+                          '${formatQty(s.closing)} ${s.item.unit.name}',
+                          textAlign: TextAlign.end,
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ],
                     ),
                     onTap: () => context.push(
                       Routes.stockCard(s.item.code, periodId: period.id),
