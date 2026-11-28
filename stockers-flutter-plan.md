@@ -69,7 +69,7 @@ Temuan dari review kode Laravel; di versi Flutter dijadikan keputusan desain sej
 | `name` | text | Nama bean |
 | `variety` | text | Arabica / Robusta / Blend |
 | `category` | text | Green Bean / Roasted Bean |
-| `unit` | text | kg / pcs |
+| `unit` | text | kg / g / pcs |
 | `created_at` | datetime | |
 
 ### `periods`
@@ -170,7 +170,7 @@ Bottom navigation (5 tab), sesuai pola mobile versi web:
 | Beranda | Dashboard | Chip periode aktif, kartu saldo per barang, shortcut "Tambah mutasi" |
 | Mutasi | Daftar mutasi | Filter (periode, kode, jenis), sort, pencarian; tap → edit; export |
 | Input | Form mutasi | Pilih barang atau buat baru (kategori → Generate), jenis (termasuk Opening Stock di periode pertama), qty, tanggal; auto-fill dari barang |
-| Laporan | Laporan periode | Pilih periode, total masuk/keluar/saldo akhir, export Excel |
+| Laporan | Laporan periode | Pilih periode, stok awal, masuk, keluar, saldo akhir (total per satuan), export Excel |
 | Periode | Panel periode | Status, Tutup Buku (dialog pratinjau saldo), Buka Periode Baru, riwayat |
 
 Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentang).
@@ -209,9 +209,9 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 - [x] Edit / hapus entri periode Open + audit
 
 ### Fase 4 — Pantau & Laporan
-- [ ] Dashboard kartu saldo (stream reaktif)
-- [ ] Kartu Stok per kode
-- [ ] Laporan periode + export Excel (mutasi & laporan)
+- [x] Dashboard kartu saldo (stream reaktif)
+- [x] Kartu Stok per kode
+- [x] Laporan periode + export Excel (mutasi & laporan)
 
 ### Fase 5 — Keamanan Data & Polish
 - [ ] Backup / restore + pengingat
@@ -243,6 +243,6 @@ Skenario wajib (golden): 3 barang, 2 periode, entri mundur tanggal, tutup buku, 
 
 - **Data hilang bila HP rusak/hilang** (tanpa cloud). Mitigasi: pengingat backup; opsi backup ke Google Drive via share sheet.
 - **Migrasi data dari versi web (MySQL):** diputuskan ditunda; bila nanti perlu, buat importer CSV sebagai fase tambahan.
-- **Satuan:** diputuskan hanya kg dan pcs, qty disimpan x1000.
+- **Satuan:** diputuskan kg, g, dan pcs; qty disimpan x1000 dari satuan barang. Barang kg bisa diketik dalam gram.
 - **Adjustment:** diputuskan tidak dipakai; selisih stock opname dicatat sebagai Masuk / Keluar dengan catatan. Saldo tidak pernah < 0.
 - **Lebih dari satu perangkat** (mis. HP dan tablet)? Di luar scope; butuh strategi sinkron bila nanti diperlukan.

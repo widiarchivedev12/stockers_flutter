@@ -8,6 +8,8 @@ import '../../../core/formatters/date_format.dart';
 import '../../../core/formatters/qty_format.dart';
 import '../../period/domain/period.dart';
 import '../../period/presentation/period_providers.dart';
+import '../../report/data/excel_export.dart';
+import '../../report/presentation/file_share.dart';
 import '../data/entries_dao.dart';
 import '../domain/entry_filter.dart';
 import '../domain/entry_type.dart';
@@ -53,10 +55,29 @@ class _EntryListScreenState extends ConsumerState<EntryListScreen> {
       )),
     );
 
+    final shown = list.value ?? const <EntryDetail>[];
+    final periodLabel = periods
+        .where((p) => p.id == periodId)
+        .firstOrNull
+        ?.label;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mutasi'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.ios_share),
+            tooltip: 'Export Excel',
+            // Isi file mengikuti filter dan urutan yang sedang tampil.
+            onPressed: shown.isEmpty
+                ? null
+                : () => shareWorkbook(
+                    context,
+                    ref,
+                    'mutasi-stok-${periodLabel ?? 'semua'}.xlsx',
+                    () => buildEntriesWorkbook(shown),
+                  ),
+          ),
           PopupMenuButton<EntrySort>(
             icon: const Icon(Icons.sort),
             tooltip: 'Urutkan',

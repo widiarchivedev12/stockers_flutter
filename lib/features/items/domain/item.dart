@@ -19,4 +19,4 @@ enum ItemVariety {
   final String label;
 }
 
-enum ItemUnit { kg, pcs }
+enum ItemUnit { kg, g, pcs }

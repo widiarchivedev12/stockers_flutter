@@ -53,6 +53,9 @@ class _EntryFormState extends ConsumerState<EntryForm> {
   var _category = ItemCategory.greenBean;
   var _variety = ItemVariety.arabica;
   var _unit = ItemUnit.kg;
+
+  /// Satuan ketik untuk barang kg; yang disimpan tetap kg.
+  var _inGrams = false;
   var _saving = false;
   String? _error;
 
@@ -87,6 +90,10 @@ class _EntryFormState extends ConsumerState<EntryForm> {
     if (picked != null) setState(() => _date = picked);
   }
 
+  /// Qty x1000 dalam satuan barang dari isian.
+  int? _readQty(String text, ItemUnit unit) =>
+      unit == ItemUnit.kg && _inGrams ? parseGrams(text) : parseQty(text);
+
   /// Menjalankan [action]; mengembalikan `false` bila ditolak aturan.
   Future<bool> _run(Future<void> Function(AppDatabase db) action) async {
     setState(() {
@@ -114,14 +121,14 @@ class _EntryFormState extends ConsumerState<EntryForm> {
     return error == null;
   }
 
-  Future<void> _save() async {
+  Future<void> _save(ItemUnit unit) async {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final existing = widget.existing;
     final type = _effectiveType;
-    final qty = parseQty(_qty.text)!;
+    final qty = _readQty(_qty.text, unit)!;
     late int itemId;
 
     final saved = await _run(
@@ -263,29 +270,7 @@ class _EntryFormState extends ConsumerState<EntryForm> {
               onChanged: (value) => setState(() => _type = value!),
             ),
             gap,
-            TextFormField(
-              controller: _qty,
-              decoration: InputDecoration(
-                labelText: 'Jumlah',
-                suffixText: unit.name,
-                errorMaxLines: 2,
-              ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              validator: (text) {
-                final qty = parseQty(text ?? '');
-                if (qty == null) {
-                  return 'Isi angka, desimal pakai koma (contoh 12,5)';
-                }
-                try {
-                  ensureValidQty(qty, unit);
-                } on EntryException catch (e) {
-                  return e.message;
-                }
-                return null;
-              },
-            ),
+            _qtyField(unit),
             gap,
             InkWell(
               onTap: type == EntryType.opening ? null : _pickDate,
@@ -316,7 +301,7 @@ class _EntryFormState extends ConsumerState<EntryForm> {
             ],
             gap,
             FilledButton(
-              onPressed: _saving ? null : _save,
+              onPressed: _saving ? null : () => _save(unit),
               child: const Text('Simpan'),
             ),
             if (widget.existing != null)
@@ -327,6 +312,65 @@ class _EntryFormState extends ConsumerState<EntryForm> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _qtyField(ItemUnit unit) {
+    final grams = unit == ItemUnit.kg && _inGrams;
+    // Tampilkan hasil konversi agar salah satuan langsung terlihat.
+    final converted = grams ? parseGrams(_qty.text) : null;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Expanded(
+          child: TextFormField(
+            controller: _qty,
+            decoration: InputDecoration(
+              labelText: 'Jumlah',
+              // Barang kg memakai tombol g / kg di sebelahnya.
+              suffixText: unit == ItemUnit.kg ? null : unit.name,
+              helperText: converted == null
+                  ? null
+                  : '= ${formatQty(converted)} kg',
+              errorMaxLines: 3,
+            ),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            // Error lama hilang begitu isian dibetulkan.
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+            onChanged: (_) => setState(() {}),
+            validator: (text) {
+              final qty = _readQty(text ?? '', unit);
+              if (qty == null) {
+                return grams
+                    ? 'Isi gram dalam bilangan bulat (contoh 250)'
+                    : 'Isi angka, desimal pakai koma (contoh 12,5)';
+              }
+              try {
+                ensureValidQty(qty, unit);
+              } on EntryException catch (e) {
+                return e.message;
+              }
+              return null;
+            },
+          ),
+        ),
+        if (unit == ItemUnit.kg)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: true, label: Text('g')),
+                ButtonSegment(value: false, label: Text('kg')),
+              ],
+              selected: {_inGrams},
+              onSelectionChanged: (value) =>
+                  setState(() => _inGrams = value.single),
+            ),
+          ),
+      ],
     );
   }
 

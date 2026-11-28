@@ -10,8 +10,15 @@ import '../domain/period_rules.dart';
 
 part 'periods_dao.g.dart';
 
-/// Ringkasan satu barang pada satu periode, qty x1000.
-typedef ItemSummary = ({Item item, int totalIn, int totalOut, int closing});
+/// Ringkasan satu barang pada satu periode, qty x1000. [incoming] tidak
+/// termasuk [opening].
+typedef ItemSummary = ({
+  Item item,
+  int opening,
+  int incoming,
+  int outgoing,
+  int closing,
+});
 
 @DriftAccessor(tables: [Periods, StockEntries, ClosingSnapshots, Items])
 class PeriodsDao extends DatabaseAccessor<AppDatabase> with _$PeriodsDaoMixin {
@@ -67,29 +74,39 @@ class PeriodsDao extends DatabaseAccessor<AppDatabase> with _$PeriodsDaoMixin {
     });
   }
 
-  /// Saldo tiap barang yang punya mutasi pada periode, urut kode.
-  Future<List<ItemSummary>> summaries(int periodId) async {
-    final totalIn = stockEntries.qtyIn.sum();
-    final totalOut = stockEntries.qtyOut.sum();
-    final query =
-        select(items).join([
-            innerJoin(stockEntries, stockEntries.itemId.equalsExp(items.id)),
-          ])
-          ..addColumns([totalIn, totalOut])
-          ..where(stockEntries.periodId.equals(periodId))
-          ..groupBy([items.id])
-          ..orderBy([OrderingTerm(expression: items.code)]);
+  /// Ringkasan tiap barang yang punya mutasi pada periode, urut kode.
+  Future<List<ItemSummary>> summaries(int periodId) =>
+      _summaryQuery(periodId).get().then(_toSummaries);
 
-    return [
-      for (final row in await query.get())
-        (
-          item: row.readTable(items),
-          totalIn: row.read(totalIn)!,
-          totalOut: row.read(totalOut)!,
-          closing: row.read(totalIn)! - row.read(totalOut)!,
-        ),
-    ];
+  Stream<List<ItemSummary>> watchSummaries(int periodId) =>
+      _summaryQuery(periodId).watch().map(_toSummaries);
+
+  Expression<int> get _opening => stockEntries.qtyIn.sum(
+    filter: stockEntries.type.equalsValue(EntryType.opening),
+  );
+  Expression<int> get _totalIn => stockEntries.qtyIn.sum();
+  Expression<int> get _totalOut => stockEntries.qtyOut.sum();
+
+  JoinedSelectStatement<HasResultSet, dynamic> _summaryQuery(int periodId) {
+    return select(
+        items,
+      ).join([innerJoin(stockEntries, stockEntries.itemId.equalsExp(items.id))])
+      ..addColumns([_opening, _totalIn, _totalOut])
+      ..where(stockEntries.periodId.equals(periodId))
+      ..groupBy([items.id])
+      ..orderBy([OrderingTerm(expression: items.code)]);
   }
+
+  List<ItemSummary> _toSummaries(List<TypedResult> rows) => [
+    for (final row in rows)
+      (
+        item: row.readTable(items),
+        opening: row.read(_opening) ?? 0,
+        incoming: row.read(_totalIn)! - (row.read(_opening) ?? 0),
+        outgoing: row.read(_totalOut)!,
+        closing: row.read(_totalIn)! - row.read(_totalOut)!,
+      ),
+  ];
 
   /// Tulis snapshot saldo akhir lalu kunci periode; gagal di tengah berarti
   /// tidak ada yang berubah.

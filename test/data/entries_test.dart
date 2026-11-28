@@ -115,6 +115,15 @@ void main() {
     expect(await list(), isEmpty);
   });
 
+  test('barang bersatuan gram tersimpan apa adanya', () async {
+    final sample = await addItem('Sampel cupping', ItemUnit.g);
+
+    final entry = await add(EntryType.productionIn, 250000, item: sample);
+
+    expect(entry.qtyIn, 250000);
+    expect((await db.itemsDao.findByCode(sample.code))?.unit, ItemUnit.g);
+  });
+
   test('tanpa periode terbuka tidak bisa input', () async {
     await db.periodsDao.closePeriod(january.id, today: DateTime(2026, 2, 1));
 

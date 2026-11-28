@@ -5,9 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stockers_flutter/app/app.dart';
 import 'package:stockers_flutter/core/database/app_database.dart';
 import 'package:stockers_flutter/core/database/database_provider.dart';
+import 'package:stockers_flutter/features/report/presentation/file_share.dart';
 
 /// Menjalankan aplikasi utuh dengan database in-memory.
-Future<void> pumpApp(WidgetTester tester) async {
+Future<void> pumpApp(WidgetTester tester, {FileSharer? onShare}) async {
   final db = AppDatabase(
     DatabaseConnection(
       NativeDatabase.memory(),
@@ -19,7 +20,10 @@ Future<void> pumpApp(WidgetTester tester) async {
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        if (onShare != null) fileSharerProvider.overrideWithValue(onShare),
+      ],
       child: const StockersApp(),
     ),
   );

@@ -15,9 +15,9 @@ void main() {
     const tabs = {
       'Mutasi': 'Tidak ada mutasi.',
       'Input': 'Buka periode dulu sebelum mencatat mutasi.',
-      'Laporan': 'Laporan periode belum tersedia.',
+      'Laporan': 'Belum ada periode.',
       'Periode': 'Buka Periode Pertama',
-      'Beranda': 'Saldo periode aktif belum tersedia.',
+      'Beranda': 'Buka periode dulu untuk melihat saldo.',
     };
     for (final MapEntry(key: label, value: message) in tabs.entries) {
       await tester.tap(find.widgetWithText(NavigationDestination, label));
@@ -38,6 +38,6 @@ void main() {
     // pageBack() mencari tooltip bahasa Inggris, tidak cocok untuk id_ID.
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Saldo periode aktif belum tersedia.'), findsOneWidget);
+    expect(find.text('Buka periode dulu untuk melihat saldo.'), findsOneWidget);
   });
 }

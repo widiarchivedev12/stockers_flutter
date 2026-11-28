@@ -18,7 +18,8 @@ abstract final class Routes {
   static const period = '/periode';
   static const settings = '/pengaturan';
   static String editEntry(int id) => '/mutasi/edit/$id';
-  static String stockCard(String code) => '/stock/$code';
+  static String stockCard(String code, {int? periodId}) =>
+      '/stock/$code${periodId == null ? '' : '?periode=$periodId'}';
 }
 
 GoRouter createRouter() {
@@ -42,8 +43,10 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: '/stock/:kode',
-        builder: (context, state) =>
-            StockCardScreen(code: state.pathParameters['kode']!),
+        builder: (context, state) => StockCardScreen(
+          code: state.pathParameters['kode']!,
+          periodId: int.tryParse(state.uri.queryParameters['periode'] ?? ''),
+        ),
       ),
       GoRoute(
         path: Routes.settings,

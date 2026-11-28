@@ -19,8 +19,8 @@ class AppShell extends StatelessWidget {
         ),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
             label: 'Beranda',
           ),
           NavigationDestination(icon: Icon(Icons.swap_vert), label: 'Mutasi'),

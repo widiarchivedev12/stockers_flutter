@@ -61,6 +61,16 @@ void main() {
     }
   });
 
+  test('isian gram dikonversi ke kg', () {
+    expect(parseGrams('100'), 100);
+    expect(parseGrams('250'), 250);
+    expect(parseGrams('1.250'), 1250);
+    for (final bad in ['', '12,5', '0.25', 'abc']) {
+      expect(parseGrams(bad), null, reason: bad);
+    }
+    expect(formatQty(parseGrams('250')!), '0,25');
+  });
+
   test('qty ditampilkan dan bisa dibaca kembali', () {
     expect(formatQty(1250500), '1.250,5');
     expect(parseQty(formatQty(1250500)), 1250500);
