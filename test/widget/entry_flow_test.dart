@@ -70,7 +70,7 @@ void main() {
     expect(find.textContaining('Saldo saat ini: 12,5 kg'), findsOneWidget);
 
     // Barang tetap terpilih; keluar melebihi saldo ditolak.
-    await choose('Jenis mutasi', 'Keluar (penjualan)');
+    await choose('Jenis mutasi', 'Keluar');
     await tester.enterText(qty, '20');
     await tap(save);
     expect(find.textContaining('stok tidak cukup'), findsOneWidget);
@@ -83,7 +83,7 @@ void main() {
     expect(find.text('−2,5 kg'), findsOneWidget);
 
     await tap(find.widgetWithText(ActionChip, 'Semua jenis'));
-    await tap(find.widgetWithText(MenuItemButton, 'Keluar (penjualan)'));
+    await tap(find.widgetWithText(MenuItemButton, 'Keluar'));
     expect(find.text('+12,5 kg'), findsNothing);
     await tester.enterText(find.byType(TextField), 'tidak ada');
     await tester.pumpAndSettle();
@@ -116,7 +116,7 @@ void main() {
     expect(find.text('Riwayat'), findsOneWidget);
 
     await tab('Mutasi');
-    await tap(find.widgetWithText(ActionChip, 'Keluar (penjualan)'));
+    await tap(find.widgetWithText(ActionChip, 'Keluar'));
     await tap(find.widgetWithText(MenuItemButton, 'Semua jenis'));
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
     await tap(find.text('+12,5 kg'));

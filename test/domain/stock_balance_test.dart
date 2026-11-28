@@ -76,7 +76,6 @@ void main() {
     expect(EntryType.values.where((t) => t.isIncoming), [
       EntryType.opening,
       EntryType.productionIn,
-      EntryType.adjustmentIn,
     ]);
   });
 }

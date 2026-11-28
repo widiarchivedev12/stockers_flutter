@@ -92,7 +92,7 @@ void main() {
   test('keluar melebihi saldo ditolak tanpa jejak', () async {
     await add(EntryType.productionIn, 1000);
 
-    await expectLater(add(EntryType.adjustmentOut, 1001), negative);
+    await expectLater(add(EntryType.salesOut, 1001), negative);
 
     expect(await list(), hasLength(1));
     expect(await db.select(db.entryAudit).get(), hasLength(1));

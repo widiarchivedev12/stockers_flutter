@@ -10,7 +10,7 @@ Port dari web **Stockers** (Laravel + Livewire, stock opname roastery) menjadi a
 
 **Termasuk (MVP)**
 - Dashboard saldo periode aktif per kode barang
-- Input mutasi (masuk / keluar / adjustment) dengan auto-generate kode barang
+- Input mutasi (masuk / keluar) dengan auto-generate kode barang
 - Daftar mutasi: filter, sort, pencarian
 - Detail per kode barang (kartu stok)
 - Laporan periode (total masuk, keluar, saldo akhir)
@@ -48,7 +48,7 @@ Temuan dari review kode Laravel; di versi Flutter dijadikan keputusan desain sej
 
 1. **Saldo tidak disimpan per baris, tapi dihitung** (running total berdasarkan `tanggal, id`). Entri mundur tanggal, edit, atau hapus tidak membuat saldo basi.
 2. **Qty disimpan sebagai integer** (satuan terkecil x1000, mis. 12,5 kg = `12500`), bukan float/decimal. Tidak ada galat pembulatan.
-3. **Saldo tidak boleh negatif.** Mutasi keluar yang melebihi saldo ditolak, termasuk adjustment.
+3. **Saldo tidak boleh negatif.** Mutasi keluar yang melebihi saldo ditolak.
 4. **Tepat satu periode Open** pada satu waktu, ditegakkan di domain dan di DB (partial unique index).
 5. **Buka periode baru hanya setelah periode sebelumnya Closed**, dan carry-over diambil dari periode sebelumnya yang sebenarnya, bukan "snapshot dengan id terbesar".
 6. **Tutup buku idempoten:** menolak periode yang sudah Closed.
@@ -89,7 +89,7 @@ Temuan dari review kode Laravel; di versi Flutter dijadikan keputusan desain sej
 | `item_id` | FK items | |
 | `period_id` | FK periods | Diturunkan dari tanggal, divalidasi |
 | `date` | date | |
-| `type` | enum | `opening`, `production_in`, `sales_out`, `adjustment_in`, `adjustment_out` |
+| `type` | enum | `opening`, `production_in` (label "Masuk"), `sales_out` (label "Keluar") |
 | `qty_in` | int | x1000 |
 | `qty_out` | int | x1000, salah satu `qty_in`/`qty_out` > 0 |
 | `note` | text? | Catatan bebas |
@@ -244,5 +244,5 @@ Skenario wajib (golden): 3 barang, 2 periode, entri mundur tanggal, tutup buku, 
 - **Data hilang bila HP rusak/hilang** (tanpa cloud). Mitigasi: pengingat backup; opsi backup ke Google Drive via share sheet.
 - **Migrasi data dari versi web (MySQL):** diputuskan ditunda; bila nanti perlu, buat importer CSV sebagai fase tambahan.
 - **Satuan:** diputuskan hanya kg dan pcs, qty disimpan x1000.
-- **Adjustment negatif:** diputuskan ditolak; saldo tidak pernah < 0, termasuk lewat adjustment.
+- **Adjustment:** diputuskan tidak dipakai; selisih stock opname dicatat sebagai Masuk / Keluar dengan catatan. Saldo tidak pernah < 0.
 - **Lebih dari satu perangkat** (mis. HP dan tablet)? Di luar scope; butuh strategi sinkron bila nanti diperlukan.
