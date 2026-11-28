@@ -73,6 +73,12 @@ void main() {
     await tap(find.text('Batal'));
 
     await tab('Beranda');
+    // Dengan teks besar, daftar barang ada di bawah panel total.
+    await tester.scrollUntilVisible(
+      find.textContaining('Aceh Gayo'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tap(find.textContaining('Aceh Gayo'));
     await tap(find.byType(BackButton));
 
@@ -94,8 +100,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Panduan'));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
-    await tester.pumpAndSettle();
+    // Dua kali: panjang daftar baru pasti setelah bagian bawah dibangun.
+    for (var i = 0; i < 2; i++) {
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+      await tester.pumpAndSettle();
+    }
 
     expect(
       tester.getBottomLeft(find.textContaining('Data hanya ada')).dy,

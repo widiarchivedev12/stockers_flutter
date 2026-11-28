@@ -46,13 +46,21 @@ class GuideScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16)
             .add(EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
         children: [
-          for (final MapEntry(key: title, value: body)
-              in _sections.entries) ...[
-            Text(title, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(body),
-            const SizedBox(height: 20),
-          ],
+          for (final MapEntry(key: title, value: body) in _sections.entries)
+            Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 4,
+                  children: [
+                    Text(title, style: theme.textTheme.titleMedium),
+                    Text(body),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

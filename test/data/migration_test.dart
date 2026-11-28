@@ -17,8 +17,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    await SchemaVerifier(
-      GeneratedHelper(),
-    ).migrateAndValidate(db, db.schemaVersion);
+    await SchemaVerifier(GeneratedHelper())
+        .migrateAndValidate(db, db.schemaVersion);
   });
 }

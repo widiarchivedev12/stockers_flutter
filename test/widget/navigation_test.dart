@@ -46,4 +46,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Buka periode dulu untuk melihat saldo.'), findsOneWidget);
   });
+
+  testWidgets('tombol tema di Beranda mengganti dan menyimpan pilihan', (
+    tester,
+  ) async {
+    final store = MemoryThemeStore();
+    await pumpApp(tester, themeStore: store);
+    Brightness brightness() =>
+        Theme.of(tester.element(find.byType(NavigationBar))).brightness;
+    expect(brightness(), Brightness.light);
+
+    for (final (label, expected) in [
+      ('Gelap', Brightness.dark),
+      ('Terang', Brightness.light),
+    ]) {
+      await tester.tap(find.byTooltip('Tema'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(brightness(), expected);
+    }
+    expect(store.mode, ThemeMode.light);
+  });
 }

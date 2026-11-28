@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/formatters/date_format.dart';
+import '../../../shared/widgets/item_row.dart';
 import '../../backup/presentation/backup_providers.dart';
 import '../domain/period.dart';
 import '../domain/period_rules.dart';
@@ -93,6 +95,7 @@ class _PeriodPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final colors = AppColors.of(context);
     final active = periods
         .where((p) => p.status == PeriodStatus.open)
         .firstOrNull;
@@ -102,36 +105,42 @@ class _PeriodPanel extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          margin: EdgeInsets.zero,
+          color: colors.hero,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   active == null ? 'Tidak ada periode terbuka' : 'Terbuka',
-                  style: theme.textTheme.labelLarge,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.onHeroMuted,
+                  ),
                 ),
                 if (active != null)
                   Text(
                     formatPeriodLabel(active.label),
-                    style: theme.textTheme.headlineSmall,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: colors.onHero,
+                    ),
                   ),
                 const SizedBox(height: 16),
-                if (active == null)
-                  FilledButton(
-                    onPressed: () => _open(context, ref),
-                    child: Text(
-                      periods.isEmpty
-                          ? 'Buka Periode Pertama'
-                          : 'Buka Periode Baru',
-                    ),
-                  )
-                else
-                  FilledButton.tonal(
-                    onPressed: () => _close(context, ref, active),
-                    child: const Text('Tutup Buku'),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.onHero,
+                    foregroundColor: colors.hero,
                   ),
+                  onPressed: () => active == null
+                      ? _open(context, ref)
+                      : _close(context, ref, active),
+                  child: Text(
+                    active != null
+                        ? 'Tutup Buku'
+                        : periods.isEmpty
+                        ? 'Buka Periode Pertama'
+                        : 'Buka Periode Baru',
+                  ),
+                ),
               ],
             ),
           ),
@@ -144,15 +153,17 @@ class _PeriodPanel extends ConsumerWidget {
           ),
         ],
         if (closed.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Text('Riwayat', style: theme.textTheme.titleMedium),
-          for (final period in closed)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.lock_outline),
-              title: Text(formatPeriodLabel(period.label)),
-              subtitle: Text('Ditutup ${formatDate(period.closedDate!)}'),
-            ),
+          const SectionTitle('Riwayat'),
+          CardList(
+            children: [
+              for (final period in closed)
+                ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: Text(formatPeriodLabel(period.label)),
+                  subtitle: Text('Ditutup ${formatDate(period.closedDate!)}'),
+                ),
+            ],
+          ),
         ],
       ],
     );

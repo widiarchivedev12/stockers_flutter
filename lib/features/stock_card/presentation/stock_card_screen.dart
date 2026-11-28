@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/formatters/date_format.dart';
 import '../../../core/formatters/qty_format.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/item_row.dart';
 import '../../../shared/widgets/period_dropdown.dart';
 import '../../entries/data/entries_dao.dart';
 import '../../entries/domain/entry_filter.dart';
@@ -52,9 +54,26 @@ class _StockCardScreenState extends ConsumerState<StockCardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12,
                     children: [
-                      Text(
-                        '${item.name}\n'
-                        '${item.category.label} · ${item.variety.label}',
+                      Row(
+                        spacing: 14,
+                        children: [
+                          CategoryBadge(item.category),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.name,
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                                Text(
+                                  '${item.category.label} · '
+                                  '${item.variety.label}',
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                       PeriodDropdown(
                         periods: periods,
@@ -81,7 +100,6 @@ class _Ledger extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final list = ref.watch(
       entryListProvider((
         periodId: periodId,
@@ -100,47 +118,66 @@ class _Ledger extends ConsumerWidget {
           );
         }
         final rows = runningBalances(entries.map((d) => d.entry.toMovement()));
-        return ListView.separated(
-          itemCount: rows.length,
-          separatorBuilder: (_, _) => const Divider(height: 1),
-          itemBuilder: (context, index) {
-            // Urutan `oldest` sama dengan urutan saldo berjalan.
-            final entry = entries[index].entry;
-            final incoming = entry.type.isIncoming;
-            return ListTile(
-              title: Text(formatDate(entry.date)),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text([entry.type.label, ?entry.note].join('\n')),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 12,
-                    children: [
-                      Text(
-                        '${incoming ? '+' : '−'}'
-                        '${formatQty(entry.qtyIn + entry.qtyOut)}',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: incoming
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.error,
-                        ),
-                      ),
-                      Text(
-                        'Saldo ${formatQty(rows[index].balance)} '
-                        '${item.unit.name}',
-                      ),
-                    ],
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          children: [
+            CardList(
+              children: [
+                // Urutan `oldest` sama dengan urutan saldo berjalan.
+                for (final (index, detail) in entries.indexed)
+                  _LedgerRow(
+                    entry: detail.entry,
+                    balance: rows[index].balance,
+                    unit: item.unit.name,
                   ),
-                ],
-              ),
-            );
-          },
+              ],
+            ),
+          ],
         );
       },
       error: (error, _) => Center(child: Text('Gagal memuat: $error')),
       loading: () => const Center(child: CircularProgressIndicator()),
+    );
+  }
+}
+
+class _LedgerRow extends StatelessWidget {
+  const _LedgerRow({
+    required this.entry,
+    required this.balance,
+    required this.unit,
+  });
+
+  final StockEntry entry;
+  final int balance;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final incoming = entry.type.isIncoming;
+    return ItemRow(
+      title: formatDate(entry.date),
+      subtitle: [entry.type.label, ?entry.note].join('\n'),
+      trailing: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '${incoming ? '+' : '−'}'
+            '${formatQty(entry.qtyIn + entry.qtyOut)}',
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: incoming
+                  ? AppColors.of(context).incoming
+                  : theme.colorScheme.error,
+            ),
+          ),
+          Text(
+            'Saldo ${formatQty(balance)} $unit',
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ),
     );
   }
 }

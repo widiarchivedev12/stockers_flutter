@@ -242,11 +242,19 @@ class _EntryFormState extends ConsumerState<EntryForm> {
             ),
             if (item != null) ...[
               const SizedBox(height: 8),
-              Text(
-                '${item.category.label} · ${item.variety.label}\n'
-                'Saldo saat ini: ${formatQty(balances[item.id] ?? 0)} '
-                '${item.unit.name}',
-                style: theme.textTheme.bodySmall,
+              Card(
+                color: theme.colorScheme.primaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    '${item.category.label} · ${item.variety.label}\n'
+                    'Saldo saat ini: ${formatQty(balances[item.id] ?? 0)} '
+                    '${item.unit.name}',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                ),
               ),
             ] else if (_itemId == null)
               ..._newItemFields(),

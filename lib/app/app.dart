@@ -7,6 +7,7 @@ import '../features/backup/presentation/backup_providers.dart';
 
 import 'router.dart';
 import 'theme.dart';
+import 'theme_mode.dart';
 
 class StockersApp extends ConsumerWidget {
   const StockersApp({super.key});
@@ -18,14 +19,14 @@ class StockersApp extends ConsumerWidget {
   }
 }
 
-class _App extends StatefulWidget {
+class _App extends ConsumerStatefulWidget {
   const _App({super.key});
 
   @override
-  State<_App> createState() => _AppState();
+  ConsumerState<_App> createState() => _AppState();
 }
 
-class _AppState extends State<_App> {
+class _AppState extends ConsumerState<_App> {
   final _router = createRouter();
 
   @override
@@ -41,6 +42,7 @@ class _AppState extends State<_App> {
       scaffoldMessengerKey: rootMessengerKey,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
+      themeMode: ref.watch(themeModeProvider),
       locale: const Locale('id', 'ID'),
       supportedLocales: const [Locale('id', 'ID')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

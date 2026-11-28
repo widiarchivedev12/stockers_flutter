@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../shared/widgets/empty_state.dart';
 import '../../period/domain/period.dart';
 import '../../period/presentation/period_providers.dart';
 import 'entry_form.dart';
@@ -24,23 +25,12 @@ class EntryFormScreen extends ConsumerWidget {
       body: periods == null
           ? const Center(child: CircularProgressIndicator())
           : active == null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Buka periode dulu sebelum mencatat mutasi.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: () => context.go(Routes.period),
-                      child: const Text('Ke Periode'),
-                    ),
-                  ],
-                ),
+          ? EmptyState(
+              icon: Icons.calendar_month_outlined,
+              message: 'Buka periode dulu sebelum mencatat mutasi.',
+              action: FilledButton(
+                onPressed: () => context.go(Routes.period),
+                child: const Text('Ke Periode'),
               ),
             )
           : EntryForm(

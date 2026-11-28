@@ -61,7 +61,8 @@ void main() {
 
     // Saldo di dashboard mengikuti data.
     await tab('Beranda');
-    expect(find.text('12,5 kg'), findsOneWidget);
+    // Sekali di panel total, sekali di baris barang.
+    expect(find.text('12,5 kg'), findsNWidgets(2));
 
     await tap(find.text('Gayo'));
     expect(find.text('Kartu Stok GB-001'), findsOneWidget);

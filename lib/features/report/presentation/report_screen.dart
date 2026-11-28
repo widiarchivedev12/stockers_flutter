@@ -6,6 +6,7 @@ import '../../../app/router.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/formatters/qty_format.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/item_row.dart';
 import '../../../shared/widgets/period_dropdown.dart';
 import '../../items/domain/item.dart';
 import '../../period/data/periods_dao.dart';
@@ -67,7 +68,6 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
   }
 
   List<Widget> _content(Period period, List<ItemSummary> summaries) {
-    final theme = Theme.of(context);
     return [
       FilledButton.icon(
         onPressed: () => exportWorkbook(
@@ -87,9 +87,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
             title: 'Total ${unit.name}',
             summaries: summaries.where((s) => s.item.unit == unit),
           ),
-      const SizedBox(height: 16),
-      Text('Per barang', style: theme.textTheme.titleMedium),
-      const SizedBox(height: 8),
+      const SectionTitle('Per barang'),
       for (final s in summaries)
         _FiguresCard(
           title: '${s.item.code} · ${s.item.name}',
@@ -131,11 +129,10 @@ class _FiguresCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
-      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
@@ -144,13 +141,30 @@ class _FiguresCard extends StatelessWidget {
                 unit == null ? title : '$title (${unit!.name})',
                 style: theme.textTheme.titleSmall,
               ),
-              for (final MapEntry(key: label, :value) in figures.entries)
+              for (final MapEntry(key: label, :value) in figures.entries) ...[
+                // Saldo akhir adalah angka yang dicari, jadi dipisah.
+                if (label == 'Saldo akhir') const Divider(),
                 // Angka turun ke baris berikut bila tidak muat.
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 12,
-                  children: [Text(label), Text(formatQty(value))],
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      formatQty(value),
+                      style: label == 'Saldo akhir'
+                          ? theme.textTheme.titleLarge
+                          : theme.textTheme.titleSmall,
+                    ),
+                  ],
                 ),
+              ],
             ],
           ),
         ),

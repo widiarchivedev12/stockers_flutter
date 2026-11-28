@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../app/theme.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/formatters/date_format.dart';
 import '../../../core/formatters/qty_format.dart';
+import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/item_row.dart';
 import '../../period/domain/period.dart';
 import '../../period/presentation/period_providers.dart';
 import '../../report/data/excel_export.dart';
@@ -123,6 +126,7 @@ class _EntryListScreenState extends ConsumerState<EntryListScreen> {
                     _allPeriods: 'Semua periode',
                     for (final p in periods) p.id: formatPeriodLabel(p.label),
                   },
+                  highlighted: periodId != _allPeriods,
                   onSelected: (value) => setState(() => _periodId = value),
                 ),
                 _FilterMenu<int?>(
@@ -131,6 +135,7 @@ class _EntryListScreenState extends ConsumerState<EntryListScreen> {
                     null: 'Semua barang',
                     for (final i in items) i.id: '${i.code} · ${i.name}',
                   },
+                  highlighted: _itemId != null,
                   onSelected: (value) => setState(() => _itemId = value),
                 ),
                 _FilterMenu<EntryType?>(
@@ -139,6 +144,7 @@ class _EntryListScreenState extends ConsumerState<EntryListScreen> {
                     null: 'Semua jenis',
                     for (final t in EntryType.values) t: t.label,
                   },
+                  highlighted: _type != null,
                   onSelected: (value) => setState(() => _type = value),
                 ),
               ],
@@ -150,12 +156,15 @@ class _EntryListScreenState extends ConsumerState<EntryListScreen> {
               // Daftar lama tetap tampil selagi filter baru dimuat.
               skipLoadingOnReload: true,
               data: (entries) => entries.isEmpty
-                  ? const Center(child: Text('Tidak ada mutasi.'))
-                  : ListView.separated(
-                      itemCount: entries.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, index) =>
-                          _EntryTile(detail: entries[index]),
+                  ? const EmptyState(
+                      icon: Icons.swap_vert,
+                      message: 'Tidak ada mutasi.',
+                    )
+                  : _EntryGroups(
+                      entries: entries,
+                      byDate:
+                          _sort == EntrySort.newest ||
+                          _sort == EntrySort.oldest,
                     ),
               error: (error, _) =>
                   Center(child: Text('Gagal memuat mutasi: $error')),
@@ -173,8 +182,11 @@ class _FilterMenu<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onSelected,
+    required this.highlighted,
   });
 
+  /// Saringan yang sedang aktif tampil gelap.
+  final bool highlighted;
   final T value;
   final Map<T, String> options;
   final ValueChanged<T> onSelected;
@@ -186,20 +198,69 @@ class _FilterMenu<T> extends StatelessWidget {
         for (final MapEntry(:key, value: label) in options.entries)
           MenuItemButton(onPressed: () => onSelected(key), child: Text(label)),
       ],
-      builder: (context, controller, _) => ActionChip(
-        avatar: const Icon(Icons.arrow_drop_down),
-        label: Text(options[value] ?? options.values.first),
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
+      builder: (context, controller, _) {
+        final colors = AppColors.of(context);
+        final color = highlighted ? colors.onHero : null;
+        return ActionChip(
+          backgroundColor: highlighted ? colors.hero : null,
+          avatar: Icon(Icons.arrow_drop_down, color: color),
+          label: Text(
+            options[value] ?? options.values.first,
+            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+          ),
+          onPressed: () =>
+              controller.isOpen ? controller.close() : controller.open(),
+        );
+      },
+    );
+  }
+}
+
+/// Daftar mutasi dalam kartu; dikelompokkan per tanggal bila urut tanggal.
+class _EntryGroups extends StatelessWidget {
+  const _EntryGroups({required this.entries, required this.byDate});
+
+  final List<EntryDetail> entries;
+  final bool byDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = <List<EntryDetail>>[];
+    for (final detail in entries) {
+      if (groups.isEmpty ||
+          (byDate && groups.last.first.entry.date != detail.entry.date)) {
+        groups.add([]);
+      }
+      groups.last.add(detail);
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      itemCount: groups.length,
+      itemBuilder: (context, index) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (byDate)
+            SectionTitle(formatDate(groups[index].first.entry.date))
+          else
+            const SizedBox(height: 8),
+          CardList(
+            children: [
+              for (final detail in groups[index])
+                _EntryTile(detail: detail, showDate: !byDate),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
 class _EntryTile extends StatelessWidget {
-  const _EntryTile({required this.detail});
+  const _EntryTile({required this.detail, required this.showDate});
 
   final EntryDetail detail;
+  final bool showDate;
 
   @override
   Widget build(BuildContext context) {
@@ -207,40 +268,38 @@ class _EntryTile extends StatelessWidget {
     final theme = Theme.of(context);
     final incoming = entry.type.isIncoming;
 
-    return ListTile(
-      title: Text('${item.code} · ${item.name}'),
-      // Jumlah di baris sendiri agar muat saat teks diperbesar.
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ItemRow(
+      title: item.name,
+      subtitle: [
+        [
+          if (showDate) formatDate(entry.date),
+          item.code,
+          entry.type.label,
+        ].join(' · '),
+        ?entry.note,
+      ].join('\n'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
         children: [
-          Text(
-            [
-              '${formatDate(entry.date)} · ${entry.type.label}',
-              ?entry.note,
-            ].join('\n'),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            spacing: 8,
-            children: [
-              if (!editable)
-                const Icon(
-                  Icons.lock_outline,
-                  size: 16,
-                  semanticLabel: 'Terkunci',
-                ),
-              Flexible(
-                child: Text(
-                  '${incoming ? '+' : '−'}'
-                  '${formatQty(entry.qtyIn + entry.qtyOut)} ${item.unit.name}',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: incoming
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.error,
-                  ),
-                ),
+          if (!editable)
+            Icon(
+              Icons.lock_outline,
+              size: 16,
+              color: theme.colorScheme.onSurfaceVariant,
+              semanticLabel: 'Terkunci',
+            ),
+          Flexible(
+            child: Quantity(
+              '${incoming ? '+' : '−'}'
+              '${formatQty(entry.qtyIn + entry.qtyOut)}',
+              item.unit.name,
+              style: theme.textTheme.titleMedium!.copyWith(
+                color: incoming
+                    ? AppColors.of(context).incoming
+                    : theme.colorScheme.error,
               ),
-            ],
+            ),
           ),
         ],
       ),
