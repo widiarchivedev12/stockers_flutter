@@ -71,7 +71,7 @@ class _EntryListScreenState extends ConsumerState<EntryListScreen> {
             // Isi file mengikuti filter dan urutan yang sedang tampil.
             onPressed: shown.isEmpty
                 ? null
-                : () => shareWorkbook(
+                : () => exportWorkbook(
                     context,
                     ref,
                     'mutasi-stok-${periodLabel ?? 'semua'}.xlsx',

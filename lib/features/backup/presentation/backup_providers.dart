@@ -59,16 +59,20 @@ void _notify(String message) => rootMessengerKey.currentState?.showSnackBar(
   SnackBar(content: Text(message)),
 );
 
-/// Buat backup lalu bagikan.
+/// Buat backup lalu simpan ke HP atau bagikan.
 Future<void> backupNow(WidgetRef ref) async {
   final db = ref.read(databaseProvider);
-  final share = ref.read(fileSharerProvider);
   final log = ref.read(backupLogProvider);
   final container = ProviderScope.containerOf(ref.context, listen: false);
   try {
     final now = DateTime.now();
-    final shared = await share(backupFileName(now), await exportDatabase(db));
-    if (!shared) return;
+    final delivered = await deliverFile(
+      ref.context,
+      ref,
+      backupFileName(now),
+      () => exportDatabase(db),
+    );
+    if (!delivered) return;
     await log.write(now);
     container.invalidate(lastBackupProvider);
   } catch (e) {

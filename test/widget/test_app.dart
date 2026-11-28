@@ -20,7 +20,11 @@ class MemoryBackupLog implements BackupLog {
   Future<void> write(DateTime time) async => last = time;
 }
 
-Future<AppDatabase> pumpApp(WidgetTester tester, {FileSharer? onShare}) async {
+Future<AppDatabase> pumpApp(
+  WidgetTester tester, {
+  FileSharer? onShare,
+  FileSaver? onSave,
+}) async {
   final db = AppDatabase(
     DatabaseConnection(
       NativeDatabase.memory(),
@@ -36,6 +40,7 @@ Future<AppDatabase> pumpApp(WidgetTester tester, {FileSharer? onShare}) async {
         databaseProvider.overrideWithValue(db),
         backupLogProvider.overrideWithValue(MemoryBackupLog()),
         if (onShare != null) fileSharerProvider.overrideWithValue(onShare),
+        if (onSave != null) fileSaverProvider.overrideWithValue(onSave),
       ],
       child: const StockersApp(),
     ),

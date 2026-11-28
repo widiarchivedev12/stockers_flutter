@@ -79,4 +79,27 @@ void main() {
     await tap(find.byTooltip('Pengaturan'));
     await tap(find.text('Panduan'));
   });
+
+  testWidgets('Panduan: akhir halaman di atas tombol navigasi HP', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.reset);
+
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Pengaturan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Panduan'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getBottomLeft(find.textContaining('Data hanya ada')).dy,
+      lessThanOrEqualTo(640 - 48),
+    );
+  });
 }

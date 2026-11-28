@@ -70,7 +70,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
     final theme = Theme.of(context);
     return [
       FilledButton.icon(
-        onPressed: () => shareWorkbook(
+        onPressed: () => exportWorkbook(
           context,
           ref,
           'laporan-${period.label}.xlsx',

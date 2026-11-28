@@ -91,6 +91,8 @@ void main() {
     expect(find.text('Belum pernah backup'), findsOneWidget);
     await tester.tap(find.text('Backup data'));
     await settle();
+    await tester.tap(find.text('Bagikan'));
+    await settle();
     expect(shared.single, startsWith('stockers-backup-'));
     expect(find.textContaining('Terakhir '), findsOneWidget);
 

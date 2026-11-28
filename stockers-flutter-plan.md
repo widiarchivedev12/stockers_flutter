@@ -15,7 +15,7 @@ Port dari web **Stockers** (Laravel + Livewire, stock opname roastery) menjadi a
 - Detail per kode barang (kartu stok)
 - Laporan periode (total masuk, keluar, saldo akhir)
 - Buka periode dan tutup buku (snapshot + carry-over Opening Stock)
-- Export Excel (.xlsx) lewat share sheet Android
+- Export Excel (.xlsx): simpan ke HP atau bagikan lewat share sheet Android
 - Backup dan restore database manual (file `.db` lewat share / file picker)
 
 **Tidak termasuk (sengaja ditunda)**
@@ -179,8 +179,8 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 
 ## 8. Export, Backup, Restore
 
-- **Excel:** buat workbook di memori, simpan ke direktori temp, `Share.shareXFiles`. Dua jenis: Mutasi (ikut filter aktif) dan Laporan Periode. Nama file `mutasi-stok-YYYY-MM.xlsx`, `laporan-YYYY-MM.xlsx`.
-- **Backup:** buat salinan konsisten dengan `VACUUM INTO` ke temp, bagikan sebagai `stockers-backup-YYYYMMDD-HHmm.db`.
+- **Excel:** buat workbook di memori, lalu pengguna memilih Simpan ke HP (`FilePicker.saveFile`) atau Bagikan (`share_plus`). Dua jenis: Mutasi (ikut filter aktif) dan Laporan Periode. Nama file `mutasi-stok-YYYY-MM.xlsx`, `laporan-YYYY-MM.xlsx`.
+- **Backup:** buat salinan konsisten dengan `VACUUM INTO` ke temp, lalu simpan ke HP atau bagikan sebagai `stockers-backup-YYYYMMDD-HHmm.db`.
 - **Restore:** pilih file `.db`, validasi (`PRAGMA integrity_check` dan cek versi skema), konfirmasi menimpa, tutup koneksi, ganti file, buka ulang.
 - Karena data hanya ada di HP, tampilkan pengingat backup mingguan dan setiap kali tutup buku.
 

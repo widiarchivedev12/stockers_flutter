@@ -24,8 +24,8 @@ const _sections = {
       'berikutnya, saldo akhir otomatis menjadi stok awal.',
   'Laporan dan export':
       'Tab Laporan merangkum stok awal, masuk, keluar, dan saldo akhir. '
-      'Tombol Export Excel di Laporan dan Mutasi membuka pilihan untuk '
-      'membagikan file.',
+      'Tombol Export Excel di Laporan dan Mutasi bisa menyimpan file ke HP '
+      'atau membagikannya.',
   'Backup':
       'Data hanya ada di HP ini. Buat backup dari Pengaturan setidaknya '
       'seminggu sekali, lalu simpan di luar HP, misalnya Google Drive. Untuk '
@@ -41,7 +41,10 @@ class GuideScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Panduan')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        // Padding manual mematikan jarak aman otomatis, jadi ditambahkan lagi
+        // agar akhir halaman tidak tertutup tombol navigasi HP.
+        padding: const EdgeInsets.all(16)
+            .add(EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
         children: [
           for (final MapEntry(key: title, value: body)
               in _sections.entries) ...[

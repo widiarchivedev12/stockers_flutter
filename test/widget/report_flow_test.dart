@@ -15,6 +15,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final shared = <String>[];
+    final saved = <String>[];
 
     Future<void> tap(Finder finder) async {
       await tester.pumpAndSettle();
@@ -32,6 +33,11 @@ void main() {
       onShare: (fileName, bytes) async {
         expect(bytes, isNotEmpty);
         shared.add(fileName);
+        return true;
+      },
+      onSave: (fileName, bytes) async {
+        expect(bytes, isNotEmpty);
+        saved.add(fileName);
         return true;
       },
     );
@@ -68,12 +74,16 @@ void main() {
     expect(find.text('Total pcs'), findsNothing);
     expect(find.text('GB-001 · Gayo (kg)'), findsOneWidget);
     await tap(find.text('Export Excel'));
+    await tap(find.text('Bagikan'));
 
     await tab('Mutasi');
     await tap(find.byTooltip('Export Excel'));
+    await tap(find.text('Simpan ke HP'));
+    expect(find.text('File tersimpan.'), findsOneWidget);
 
     final label = periodLabelOf(DateTime.now());
-    expect(shared, ['laporan-$label.xlsx', 'mutasi-stok-$label.xlsx']);
+    expect(shared, ['laporan-$label.xlsx']);
+    expect(saved, ['mutasi-stok-$label.xlsx']);
     expect(tester.takeException(), isNull);
   });
 }
