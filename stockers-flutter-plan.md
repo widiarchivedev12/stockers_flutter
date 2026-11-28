@@ -189,7 +189,7 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 ## 9. Tahapan Pengerjaan
 
 ### Fase 0 — Fondasi
-- [ ] `flutter create`, set `applicationId`, ikon, locale `id_ID` (sisa: ikon)
+- [x] `flutter create`, set `applicationId`, ikon, locale `id_ID`
 - [x] Tambah dependency; lint (`flutter_lints`), struktur folder
 - [x] Tema (warna, tipografi), shell navigasi + bottom nav
 
