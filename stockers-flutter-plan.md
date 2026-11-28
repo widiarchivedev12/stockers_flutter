@@ -48,7 +48,7 @@ Temuan dari review kode Laravel; di versi Flutter dijadikan keputusan desain sej
 
 1. **Saldo tidak disimpan per baris, tapi dihitung** (running total berdasarkan `tanggal, id`). Entri mundur tanggal, edit, atau hapus tidak membuat saldo basi.
 2. **Qty disimpan sebagai integer** (satuan terkecil x1000, mis. 12,5 kg = `12500`), bukan float/decimal. Tidak ada galat pembulatan.
-3. **Saldo tidak boleh negatif.** `keluar` yang melebihi saldo ditolak (kecuali jenis Adjustment yang ditandai eksplisit).
+3. **Saldo tidak boleh negatif.** Mutasi keluar yang melebihi saldo ditolak, termasuk adjustment.
 4. **Tepat satu periode Open** pada satu waktu, ditegakkan di domain dan di DB (partial unique index).
 5. **Buka periode baru hanya setelah periode sebelumnya Closed**, dan carry-over diambil dari periode sebelumnya yang sebenarnya, bukan "snapshot dengan id terbesar".
 6. **Tutup buku idempoten:** menolak periode yang sudah Closed.
@@ -128,7 +128,7 @@ saldo(item, period, sampai entri X) = SUM(qty_in - qty_out)
 3. Entri periode Closed bersifat read-only (ditegakkan di repository, bukan hanya UI).
 
 **Kode barang**
-`{PREFIX}-{NNN}` → ambil nomor terbesar dari prefix itu, +1, pad 3 digit; jalan dalam transaksi dan dicek unik.
+`{PREFIX}-{NNN}`, prefix hanya `GB` (Green Bean) dan `RB` (Roasted Bean) mengikuti kategori → ambil nomor terbesar dari prefix itu, +1, pad 3 digit; jalan dalam transaksi dan dicek unik.
 
 ---
 
@@ -169,7 +169,7 @@ Bottom navigation (5 tab), sesuai pola mobile versi web:
 |---|---|---|
 | Beranda | Dashboard | Chip periode aktif, kartu saldo per barang, shortcut "Tambah mutasi" |
 | Mutasi | Daftar mutasi | Filter (periode, kode, jenis), sort, pencarian; tap → edit; export |
-| Input | Form mutasi | Pilih barang atau buat baru (prefix → Generate), jenis, qty, tanggal; auto-fill dari barang |
+| Input | Form mutasi | Pilih barang atau buat baru (kategori → Generate), jenis, qty, tanggal; auto-fill dari barang |
 | Laporan | Laporan periode | Pilih periode, total masuk/keluar/saldo akhir, export Excel |
 | Periode | Panel periode | Status, Tutup Buku (dialog pratinjau saldo), Buka Periode Baru, riwayat |
 
@@ -189,14 +189,14 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 ## 9. Tahapan Pengerjaan
 
 ### Fase 0 — Fondasi
-- [ ] `flutter create`, set `applicationId`, ikon, locale `id_ID`
-- [ ] Tambah dependency; lint (`flutter_lints`), struktur folder
-- [ ] Tema (warna, tipografi), shell navigasi + bottom nav
+- [ ] `flutter create`, set `applicationId`, ikon, locale `id_ID` (sisa: ikon)
+- [x] Tambah dependency; lint (`flutter_lints`), struktur folder
+- [x] Tema (warna, tipografi), shell navigasi + bottom nav
 
 ### Fase 1 — Database & Domain
-- [ ] Tabel Drift + migrasi v1, partial unique index periode `open`
-- [ ] Domain: hitung saldo, validasi saldo non-negatif, generator kode
-- [ ] Tes domain dan DAO (DB in-memory) — **ini gerbang sebelum UI**
+- [x] Tabel Drift + migrasi v1, partial unique index periode `open`
+- [x] Domain: hitung saldo, validasi saldo non-negatif, generator kode
+- [x] Tes domain dan DAO (DB in-memory) — **ini gerbang sebelum UI**
 
 ### Fase 2 — Periode
 - [ ] Buka periode pertama (+ Opening Stock manual)
@@ -242,7 +242,7 @@ Skenario wajib (golden): 3 barang, 2 periode, entri mundur tanggal, tutup buku, 
 ## 11. Risiko & Pertanyaan Terbuka
 
 - **Data hilang bila HP rusak/hilang** (tanpa cloud). Mitigasi: pengingat backup; opsi backup ke Google Drive via share sheet.
-- **Migrasi data dari versi web (MySQL):** perlu? Jika ya, buat importer CSV dari export `stock_entries` (fase tambahan).
-- **Satuan:** hanya kg/pcs, atau perlu gram? Menentukan faktor skala qty (default x1000).
-- **Adjustment negatif:** boleh membuat saldo < 0 (koreksi opname) atau tetap ditolak? Default rencana ini: ditolak.
+- **Migrasi data dari versi web (MySQL):** diputuskan ditunda; bila nanti perlu, buat importer CSV sebagai fase tambahan.
+- **Satuan:** diputuskan hanya kg dan pcs, qty disimpan x1000.
+- **Adjustment negatif:** diputuskan ditolak; saldo tidak pernah < 0, termasuk lewat adjustment.
 - **Lebih dari satu perangkat** (mis. HP dan tablet)? Di luar scope; butuh strategi sinkron bila nanti diperlukan.

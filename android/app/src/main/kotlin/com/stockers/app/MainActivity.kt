@@ -1,4 +1,4 @@
-package com.example.stockers_flutter
+package com.stockers.app
 
 import io.flutter.embedding.android.FlutterActivity
 

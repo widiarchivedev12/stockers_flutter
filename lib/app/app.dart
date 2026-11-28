@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:intl/date_symbol_data_local.dart';
 
 import 'router.dart';
 import 'theme.dart';
 
-/// Widget utama aplikasi Stockers
 class StockersApp extends StatefulWidget {
   const StockersApp({super.key});
 
@@ -14,33 +12,24 @@ class StockersApp extends StatefulWidget {
 }
 
 class _StockersAppState extends State<StockersApp> {
+  final _router = createRouter();
+
   @override
-  void initState() {
-    super.initState();
-    // Inisialisasi format tanggal Indonesia
-    initializeDateFormatting('id_ID', null);
+  void dispose() {
+    _router.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Stockers',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-      routerConfig: AppRouter.router,
-      // Lokalisasi Indonesia
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       locale: const Locale('id', 'ID'),
-      supportedLocales: const [
-        Locale('id', 'ID'),
-        Locale('en', 'US'),
-      ],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      supportedLocales: const [Locale('id', 'ID')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      routerConfig: _router,
     );
   }
 }
