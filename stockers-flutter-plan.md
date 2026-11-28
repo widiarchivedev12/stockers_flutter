@@ -220,8 +220,10 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 - [x] Panduan singkat di app (setara halaman `/panduan` versi web)
 
 ### Fase 6 — Rilis
-- [ ] Tes manual di perangkat fisik (HP kecil + layar besar)
+- [x] Tes manual di perangkat fisik (HP): semua fitur berjalan
+- [ ] Tes manual di layar besar (tablet)
 - [x] Build APK release, signing, versi (APK saja, tanpa `appbundle`; langkahnya di README)
+- [x] Uji update di HP: pasang versi baru menimpa yang lama, data tetap ada (skema tidak berubah)
 - [ ] Uji skenario migrasi: install lama → update dengan skema baru — belum ada skema baru; sudah ada tes penjaga skema v1
 
 ---
