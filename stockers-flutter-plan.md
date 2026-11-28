@@ -221,8 +221,8 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 
 ### Fase 6 — Rilis
 - [ ] Tes manual di perangkat fisik (HP kecil + layar besar)
-- [ ] Build `appbundle` / APK release, signing, versi
-- [ ] Uji skenario migrasi: install lama → update dengan skema baru
+- [x] Build APK release, signing, versi (APK saja, tanpa `appbundle`; langkahnya di README)
+- [ ] Uji skenario migrasi: install lama → update dengan skema baru — belum ada skema baru; sudah ada tes penjaga skema v1
 
 ---
 

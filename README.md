@@ -1,17 +1,46 @@
-# stockers_flutter
+# Stockers Mobile
 
-A new Flutter project.
+Aplikasi stock opname roastery untuk Android, berjalan offline. Rancangan ada di
+[stockers-flutter-plan.md](stockers-flutter-plan.md).
 
-## Getting Started
+## Menjalankan dan menguji
 
-This project is a starting point for a Flutter application.
+```
+flutter pub get
+flutter run
+flutter analyze
+flutter test
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Rilis APK
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. Naikkan versi di `pubspec.yaml`, misalnya `1.0.0+1` menjadi `1.0.1+2`.
+   Angka sesudah `+` harus selalu naik. Samakan juga `applicationVersion` di
+   `lib/features/backup/presentation/settings_screen.dart`.
+2. Build:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+   ```
+   flutter build apk --release --target-platform android-arm,android-arm64
+   ```
+
+3. Hasilnya `build/app/outputs/flutter-apk/app-release.apk`.
+
+### Kunci tanda tangan
+
+Build rilis membaca `android/key.properties` (tidak masuk git):
+
+```
+storeFile=C:/lokasi/stockers-release.jks
+storePassword=...
+keyAlias=stockers
+keyPassword=...
+```
+
+Simpan salinan file `.jks` dan `key.properties` di luar komputer ini. Bila
+hilang, APK baru tidak bisa dipasang menimpa yang lama: aplikasi harus dihapus
+dulu dan datanya ikut terhapus. Jangan pernah memasukkan keduanya ke repo.
+
+## Mengubah tabel database
+
+Ikuti petunjuk di `test/data/migration_test.dart`. Tes itu gagal bila tabel
+berubah tanpa versi skema baru.
