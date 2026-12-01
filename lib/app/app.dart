@@ -14,8 +14,14 @@ class StockersApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Database baru (setelah restore) berarti seluruh layar mulai dari awal.
-    return _App(key: ObjectKey(ref.watch(databaseProvider)));
+    // Database baru (setelah restore) atau data yang direset berarti seluruh
+    // layar mulai dari awal.
+    return _App(
+      key: ValueKey((
+        identityHashCode(ref.watch(databaseProvider)),
+        ref.watch(appGenerationProvider),
+      )),
+    );
   }
 }
 

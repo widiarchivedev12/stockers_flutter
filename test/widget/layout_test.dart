@@ -107,7 +107,7 @@ void main() {
     }
 
     expect(
-      tester.getBottomLeft(find.textContaining('Data hanya ada')).dy,
+      tester.getBottomLeft(find.textContaining('Di Pengaturan. Semua')).dy,
       lessThanOrEqualTo(640 - 48),
     );
   });

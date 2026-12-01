@@ -19,4 +19,6 @@ enum ItemVariety {
   final String label;
 }
 
+/// Barang baru selalu kg. `g` dan `pcs` tinggal untuk membaca data dan backup
+/// lama; menghapusnya membuat baris itu tidak terbaca.
 enum ItemUnit { kg, g, pcs }

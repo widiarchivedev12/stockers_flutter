@@ -9,7 +9,7 @@ const _sections = {
       'ada di gudang. Pilihan ini hanya muncul di periode pertama.',
   '3. Catat mutasi':
       'Di tab Input, pilih barang atau Barang baru, pilih Masuk atau Keluar, '
-      'lalu isi jumlahnya. Jumlah mengikuti satuan barang. Desimal memakai '
+      'lalu isi jumlahnya dalam kg. Desimal memakai '
       'koma, contoh 12,5. Keluar yang melebihi stok ditolak.',
   'Stock opname':
       'Bila hasil timbang berbeda dengan saldo, catat selisihnya sebagai '
@@ -30,6 +30,9 @@ const _sections = {
       'Data hanya ada di HP ini. Buat backup dari Pengaturan setidaknya '
       'seminggu sekali, lalu simpan di luar HP, misalnya Google Drive. Untuk '
       'memulihkan, pilih file backup tersebut.',
+  'Reset semua data':
+      'Di Pengaturan. Semua barang, mutasi, dan periode dihapus permanen. '
+      'Hanya bisa dikembalikan dari file backup.',
 };
 
 class GuideScreen extends StatelessWidget {

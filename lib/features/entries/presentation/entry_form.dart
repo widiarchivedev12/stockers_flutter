@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/formatters/date_format.dart';
+import '../../../core/formatters/decimal_comma.dart';
 import '../../../core/formatters/qty_format.dart';
 import '../../items/domain/item.dart';
 import '../../items/domain/item_code.dart';
@@ -38,9 +39,10 @@ class _EntryFormState extends ConsumerState<EntryForm> {
   late final _qty = TextEditingController(
     text: widget.existing == null
         ? ''
+        // Tanpa titik ribuan supaya angkanya bisa langsung disunting.
         : formatQty(
             widget.existing!.entry.qtyIn + widget.existing!.entry.qtyOut,
-          ),
+          ).replaceAll('.', ''),
   );
   late final _note = TextEditingController(
     text: widget.existing?.entry.note ?? '',
@@ -52,7 +54,6 @@ class _EntryFormState extends ConsumerState<EntryForm> {
   late DateTime? _date = widget.existing?.entry.date;
   var _category = ItemCategory.greenBean;
   var _variety = ItemVariety.arabica;
-  var _unit = ItemUnit.kg;
   var _saving = false;
   String? _error;
 
@@ -133,7 +134,7 @@ class _EntryFormState extends ConsumerState<EntryForm> {
               name: _name.text,
               variety: _variety,
               category: _category,
-              unit: _unit,
+              unit: ItemUnit.kg,
             )).id;
         if (existing == null) {
           await db.entriesDao.createEntry(
@@ -204,7 +205,7 @@ class _EntryFormState extends ConsumerState<EntryForm> {
     final balances =
         ref.watch(balancesProvider(widget.period.id)).value ?? const {};
     final item = items.where((i) => i.id == _itemId).firstOrNull;
-    final unit = item?.unit ?? _unit;
+    final unit = item?.unit ?? ItemUnit.kg;
     final type = _effectiveType;
     const gap = SizedBox(height: 16);
 
@@ -281,6 +282,7 @@ class _EntryFormState extends ConsumerState<EntryForm> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
+              inputFormatters: [decimalComma],
               // Error lama hilang begitu isian dibetulkan.
               autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               validator: (text) {
@@ -372,16 +374,6 @@ class _EntryFormState extends ConsumerState<EntryForm> {
             DropdownMenuItem(value: v, child: Text(v.label)),
         ],
         onChanged: (value) => _variety = value!,
-      ),
-      gap,
-      DropdownButtonFormField<ItemUnit>(
-        initialValue: _unit,
-        decoration: const InputDecoration(labelText: 'Satuan'),
-        items: [
-          for (final u in ItemUnit.values)
-            DropdownMenuItem(value: u, child: Text(u.name)),
-        ],
-        onChanged: (value) => setState(() => _unit = value!),
       ),
     ];
   }

@@ -43,6 +43,19 @@ class AppDatabase extends _$AppDatabase {
   /// dijeda Riverpod dan tidak pernah selesai.
   Future<void> closeFile() => executor.close();
 
+  /// Mengosongkan semua tabel. Anak dihapus lebih dulu karena foreign key.
+  Future<void> deleteAllData() => transaction(() async {
+    for (final table in <TableInfo>[
+      entryAudit,
+      closingSnapshots,
+      stockEntries,
+      periods,
+      items,
+    ]) {
+      await delete(table).go();
+    }
+  });
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),

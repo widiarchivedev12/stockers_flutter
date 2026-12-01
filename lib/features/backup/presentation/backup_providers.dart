@@ -52,6 +52,18 @@ final databasePathProvider = Provider<Future<String> Function()>(
   (ref) => databaseFilePath,
 );
 
+/// Naik setiap kali seluruh layar harus mulai dari awal (setelah reset data).
+class AppGeneration extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void restart() => state++;
+}
+
+final appGenerationProvider = NotifierProvider<AppGeneration, int>(
+  AppGeneration.new,
+);
+
 /// Satu-satunya SnackBar yang bertahan saat aplikasi dibangun ulang.
 final rootMessengerKey = GlobalKey<ScaffoldMessengerState>();
 

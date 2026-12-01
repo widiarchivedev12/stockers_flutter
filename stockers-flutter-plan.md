@@ -69,7 +69,7 @@ Temuan dari review kode Laravel; di versi Flutter dijadikan keputusan desain sej
 | `name` | text | Nama bean |
 | `variety` | text | Arabica / Robusta / Blend |
 | `category` | text | Green Bean / Roasted Bean |
-| `unit` | text | kg / g / pcs |
+| `unit` | text | kg (g dan pcs hanya data lama) |
 | `created_at` | datetime | |
 
 ### `periods`
@@ -218,6 +218,7 @@ Layar sekunder: Kartu Stok (`/stock/:kode`), Pengaturan (backup, restore, tentan
 - [ ] (Opsional) PIN / biometrik kunci app (`local_auth`) — dilewati dulu
 - [x] Empty state, loading, error handling, aksesibilitas, mode gelap
 - [x] Panduan singkat di app (setara halaman `/panduan` versi web)
+- [x] Reset semua data dari Pengaturan (konfirmasi ketik HAPUS)
 
 ### Fase 6 — Rilis
 - [x] Tes manual di perangkat fisik (HP): semua fitur berjalan
@@ -245,6 +246,6 @@ Skenario wajib (golden): 3 barang, 2 periode, entri mundur tanggal, tutup buku, 
 
 - **Data hilang bila HP rusak/hilang** (tanpa cloud). Mitigasi: pengingat backup; opsi backup ke Google Drive via share sheet.
 - **Migrasi data dari versi web (MySQL):** diputuskan ditunda; bila nanti perlu, buat importer CSV sebagai fase tambahan.
-- **Satuan:** diputuskan kg, g, dan pcs; qty disimpan x1000 dari satuan barang. Jumlah diketik dalam satuan barang, tanpa konversi.
+- **Satuan:** hanya kg (g dan pcs dihapus dari form). Barang lama bersatuan g atau pcs tetap terbaca; qty disimpan x1000.
 - **Adjustment:** diputuskan tidak dipakai; selisih stock opname dicatat sebagai Masuk / Keluar dengan catatan. Saldo tidak pernah < 0.
 - **Lebih dari satu perangkat** (mis. HP dan tablet)? Di luar scope; butuh strategi sinkron bila nanti diperlukan.

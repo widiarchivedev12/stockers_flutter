@@ -6,6 +6,7 @@ import '../../../app/router.dart';
 import '../../../core/formatters/date_format.dart';
 import '../../../shared/widgets/item_row.dart';
 import 'backup_providers.dart';
+import 'reset_data.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -42,6 +43,20 @@ class SettingsScreen extends ConsumerWidget {
                 title: const Text('Pulihkan dari backup'),
                 subtitle: const Text('Pilih file .db hasil backup'),
                 onTap: () => restoreBackup(context, ref),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // Dipisah dari Data agar tidak tertekan saat mau backup.
+          CardList(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.delete_forever_outlined),
+                title: const Text('Reset semua data'),
+                subtitle: const Text('Hapus permanen barang, mutasi, periode'),
+                iconColor: Theme.of(context).colorScheme.error,
+                textColor: Theme.of(context).colorScheme.error,
+                onTap: () => resetAllData(context, ref),
               ),
             ],
           ),
