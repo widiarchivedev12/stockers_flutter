@@ -100,8 +100,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Panduan'));
     await tester.pumpAndSettle();
-    // Dua kali: panjang daftar baru pasti setelah bagian bawah dibangun.
-    for (var i = 0; i < 2; i++) {
+    // Berulang: panjang daftar baru pasti setelah bagian bawah dibangun.
+    for (var i = 0; i < 4; i++) {
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await tester.pumpAndSettle();
     }

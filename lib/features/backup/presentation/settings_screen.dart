@@ -74,7 +74,7 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => showAboutDialog(
                   context: context,
                   applicationName: 'Stockers',
-                  applicationVersion: '1.1.0',
+                  applicationVersion: '1.2.0',
                   children: const [
                     Text(
                       'Stock opname roastery. Semua data tersimpan di HP ini, '
