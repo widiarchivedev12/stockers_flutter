@@ -18,6 +18,30 @@ Versi saat ini: **1.2.0**.
 
 Cara pemakaian ada di aplikasi: Pengaturan, lalu Panduan.
 
+## Tampilan
+
+Data pada gambar hanya contoh. Delapan layar lengkap ada di
+[docs/screenshots/light](docs/screenshots/light) dan
+[docs/screenshots/dark](docs/screenshots/dark).
+
+**Terang**
+
+<p>
+  <img src="docs/screenshots/light/1-beranda.png" width="180" alt="Beranda, tema terang">
+  <img src="docs/screenshots/light/2-kartu-stok.png" width="180" alt="Kartu Stok, tema terang">
+  <img src="docs/screenshots/light/3-mutasi.png" width="180" alt="Mutasi, tema terang">
+  <img src="docs/screenshots/light/4-input.png" width="180" alt="Input mutasi, tema terang">
+</p>
+
+**Gelap**
+
+<p>
+  <img src="docs/screenshots/dark/1-beranda.png" width="180" alt="Beranda, tema gelap">
+  <img src="docs/screenshots/dark/2-kartu-stok.png" width="180" alt="Kartu Stok, tema gelap">
+  <img src="docs/screenshots/dark/3-mutasi.png" width="180" alt="Mutasi, tema gelap">
+  <img src="docs/screenshots/dark/4-input.png" width="180" alt="Input mutasi, tema gelap">
+</p>
+
 ## Struktur
 
 ```
